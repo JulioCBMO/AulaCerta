@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Meu perfil — AulaCerta{% endblock %}
+{% block content %}
+<h2>Meu perfil</h2>
+<p class="text-muted">Estes dados identificam a sua conta. O e-mail é usado para entrar e recuperar a senha.</p>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-6">{% include "partials/_campo.html" with campo=form.nome classe="" %}</div>
+        <div class="col-md-6">{% include "partials/_campo.html" with campo=form.email classe="" %}</div>
+        <div class="col-md-4">{% include "partials/_campo.html" with campo=form.telefone classe="" %}</div>
+        <div class="col-md-4">{% include "partials/_campo.html" with campo=form.cidade classe="" %}</div>
+        <div class="col-md-4">{% include "partials/_campo.html" with campo=form.disciplinas classe="" %}</div>
+    </div>
+    <div class="mt-4 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Salvar perfil</button>
+        <a href="{% url 'accounts:preferencias' %}" class="btn btn-outline-secondary">Preferências</a>
+        <a href="{% url 'accounts:alterar_senha' %}" class="btn btn-outline-secondary">Alterar senha</a>
+    </div>
+</form>
+{% endblock %}

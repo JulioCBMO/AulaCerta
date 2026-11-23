@@ -839,3 +839,30 @@ textarea:focus-visible,
   padding: 0.2rem 0.35rem 0.2rem 0.4rem;
   font-size: 0.75rem;
 }
+
+/* ---------- Conta do professor: links do rodapé do menu lateral (Sprint 3) ---------- */
+.app-sidebar__user {
+  display: block;
+  color: rgba(238, 240, 236, 0.92);
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+  word-break: break-word;
+}
+
+.app-sidebar__user:hover,
+.app-sidebar__user.is-active { color: var(--ac-giz); text-decoration: none; }
+
+.app-sidebar__sublinks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+}
+
+.app-sidebar__sublinks a {
+  display: block;
+  padding: 0.15rem 0;
+  color: rgba(238, 240, 236, 0.65);
+  font-size: 0.82rem;
+}
+
+.app-sidebar__sublinks a:hover { color: #fff; text-decoration: underline; }

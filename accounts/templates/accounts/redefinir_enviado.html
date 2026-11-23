@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}E-mail enviado — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-card__brand">E-mail enviado</div>
+    <p class="auth-card__tagline mb-3">
+        Se existir uma conta com o e-mail informado, enviamos um link para redefinir a senha.
+        Confira também a caixa de spam.
+    </p>
+    <p class="small text-muted">O link vale por tempo limitado e só pode ser usado uma vez.</p>
+    <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">Voltar para o login</a>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Preferências — AulaCerta{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Preferências</h2>
+    <a href="{% url 'accounts:preferencias_editar' %}" class="btn btn-primary">Editar preferências</a>
+</div>
+<p class="text-muted">Valores usados como padrão ao criar contratos, mensalidades e cancelar aulas.</p>
+
+<div class="card">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Valor-hora padrão</span>
+            <strong>{% if professor.valor_hora_padrao %}R$ {{ professor.valor_hora_padrao|floatformat:2 }}{% else %}Não informado{% endif %}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Antecedência mínima para cancelar sem cobrança</span>
+            <strong>{{ professor.antecedencia_minima_cancelamento_horas }} horas</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span>Vencimento das mensalidades</span>
+            <strong>Dia {{ professor.dia_vencimento_padrao }}</strong>
+        </li>
+    </ul>
+</div>
+{% endblock %}

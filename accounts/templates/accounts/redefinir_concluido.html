@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Senha redefinida — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-card__brand">Senha redefinida</div>
+    <p class="auth-card__tagline mb-3">Pronto! Sua senha foi alterada. Agora é só entrar com a nova senha.</p>
+    <a href="{% url 'login' %}" class="btn btn-primary w-100">Entrar</a>
+</div>
+{% endblock %}

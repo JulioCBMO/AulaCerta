@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Criar conta — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-card__brand">Criar conta</div>
+    <p class="auth-card__tagline">Organize alunos, agenda e financeiro em um só lugar</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_campo.html" with campo=form.nome %}
+        {% include "partials/_campo.html" with campo=form.email %}
+        {% include "partials/_campo.html" with campo=form.password1 %}
+        {% include "partials/_campo.html" with campo=form.password2 %}
+        <button type="submit" class="btn btn-primary w-100 mt-2">Criar conta</button>
+    </form>
+
+    <p class="text-center small mt-4 mb-0">
+        Já tem conta? <a href="{% url 'login' %}">Entrar</a>
+    </p>
+</div>
+{% endblock %}

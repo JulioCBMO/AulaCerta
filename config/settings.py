@@ -130,7 +130,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "accounts.validators.SenhaNaoSoNumerica"},
 ]
 
 LANGUAGE_CODE = "pt-br"
@@ -164,6 +164,24 @@ STORAGES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# US-30315: login por e-mail ou usuário (o usuário continua funcionando).
+AUTHENTICATION_BACKENDS = ["accounts.backends.EmailOuUsuarioBackend"]
+
+# US-30317: e-mail de recuperação de senha. Com EMAIL_HOST definido (variável de
+# ambiente) o envio é por SMTP; sem ele, as mensagens vão para o log do servidor
+# (útil no desenvolvimento) e nada é enviado de verdade.
+EMAIL_HOST = config("EMAIL_HOST", default="")
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+    EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+    EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+    EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
+    EMAIL_TIMEOUT = 10
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="AulaCerta <nao-responda@aulacerta.local>")
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard:index"

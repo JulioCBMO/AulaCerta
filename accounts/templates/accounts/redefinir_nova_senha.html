@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Nova senha — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    {% if validlink %}
+    <div class="auth-card__brand">Nova senha</div>
+    <p class="auth-card__tagline">Escolha uma nova senha para a sua conta.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_campo.html" with campo=form.new_password1 %}
+        {% include "partials/_campo.html" with campo=form.new_password2 %}
+        <button type="submit" class="btn btn-primary w-100 mt-2">Salvar nova senha</button>
+    </form>
+    {% else %}
+    <div class="auth-card__brand">Link inválido</div>
+    <p class="auth-card__tagline mb-3">
+        Este link de redefinição é inválido ou expirou. Solicite um novo link para continuar.
+    </p>
+    <a href="{% url 'accounts:redefinir_solicitar' %}" class="btn btn-primary w-100">Solicitar novo link</a>
+    {% endif %}
+</div>
+{% endblock %}

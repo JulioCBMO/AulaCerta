@@ -1,0 +1,7 @@
+{# Um campo de formulário: rótulo, controle, ajuda e erros. Uso: {% include "partials/_campo.html" with campo=form.nome %} #}
+<div class="{{ classe|default:'mb-3' }}">
+    <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required and not sem_asterisco %} *{% endif %}</label>
+    {{ campo }}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+</div>

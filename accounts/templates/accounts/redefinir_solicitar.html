@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Esqueci a senha — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-card__brand">Esqueci a senha</div>
+    <p class="auth-card__tagline">Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_campo.html" with campo=form.email %}
+        <button type="submit" class="btn btn-primary w-100 mt-2">Enviar link</button>
+    </form>
+
+    <p class="text-center small mt-4 mb-0"><a href="{% url 'login' %}">Voltar para o login</a></p>
+</div>
+{% endblock %}

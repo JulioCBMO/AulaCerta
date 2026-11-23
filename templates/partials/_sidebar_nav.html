@@ -22,7 +22,13 @@
 </ul>
 
 <div class="app-sidebar__footer">
-    <div class="app-sidebar__user">{{ user.get_username }}</div>
+    <a class="app-sidebar__user{% if request.resolver_match.url_name == 'perfil' %} is-active{% endif %}"
+       href="{% url 'accounts:perfil' %}" title="Meu perfil">{{ user.get_full_name|default:user.get_username }}</a>
+    <ul class="app-sidebar__sublinks">
+        <li><a href="{% url 'accounts:perfil' %}">Meu perfil</a></li>
+        <li><a href="{% url 'accounts:preferencias' %}">Preferências</a></li>
+        <li><a href="{% url 'accounts:alterar_senha' %}">Alterar senha</a></li>
+    </ul>
     <form action="{% url 'logout' %}" method="post">
         {% csrf_token %}
         <button class="btn btn-outline-secondary btn-sm btn-logout" type="submit">Sair</button>

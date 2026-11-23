@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Editar preferências — AulaCerta{% endblock %}
+{% block content %}
+<h2>Editar preferências</h2>
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+        <div class="col-md-4">{% include "partials/_campo.html" with campo=form.valor_hora_padrao classe="" sem_asterisco=True %}</div>
+        <div class="col-md-4">{% include "partials/_campo.html" with campo=form.antecedencia_minima_cancelamento_horas classe="" %}</div>
+        <div class="col-md-4">{% include "partials/_campo.html" with campo=form.dia_vencimento_padrao classe="" %}</div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{% url 'accounts:preferencias' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}
