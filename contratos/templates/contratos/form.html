@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }} — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">{{ titulo }}</h2>
+<p class="text-muted mb-4">Aluno: <strong>{{ aluno.nome }}</strong></p>
+
+{% if vigente and not form.is_bound %}
+<div class="alert alert-warning" role="alert">
+    O aluno já possui um contrato vigente.
+    <a href="{% url 'contratos:detalhe' vigente.pk %}" class="alert-link">Ver contrato</a>
+</div>
+{% endif %}
+{% if form.non_field_errors %}
+<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+{% endif %}
+{% if perigo %}
+<div class="alert alert-secondary" role="note">
+    Encerrar o contrato <strong>não cancela</strong> as aulas já agendadas: depois de encerrar, você verá a lista
+    das aulas que ficaram marcadas após a data de encerramento.
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+        {% for campo in form %}
+        <div class="col-md-{% if campo.name == 'motivo_encerramento' %}12{% else %}4{% endif %}">
+            {% include "partials/_campo.html" with campo=campo classe="" %}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn {% if perigo %}btn-danger{% else %}btn-primary{% endif %}">{{ botao }}</button>
+        <a href="{% if contrato %}{% url 'contratos:detalhe' contrato.pk %}{% else %}{% url 'alunos:detalhe' aluno.pk %}{% endif %}"
+           class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

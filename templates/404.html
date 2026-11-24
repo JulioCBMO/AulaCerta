@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada — AulaCerta{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h2>Página não encontrada</h2>
+    <p class="text-muted">O endereço não existe ou você não tem acesso a ele.</p>
+    <a href="{% url 'dashboard:index' %}" class="btn btn-primary">Voltar ao painel</a>
+</div>
+{% endblock %}

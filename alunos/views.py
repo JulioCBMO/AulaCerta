@@ -136,6 +136,8 @@ def detalhe_aluno(request, pk):
     aluno = get_object_or_404(Aluno, pk=pk, professor=request.user)
     proximas_aulas = aluno.aulas.filter(status="AGENDADA").order_by("data_hora_inicio")[:5]
     aulas_realizadas = aluno.aulas.filter(status="REALIZADA").order_by("-data_hora_inicio")
+    contrato_vigente = aluno.contratos.filter(situacao="VIGENTE").first()  # US-30329
+    ultimo_contrato = None if contrato_vigente else aluno.contratos.first()
     return render(
         request,
         "alunos/detalhe.html",
@@ -144,5 +146,7 @@ def detalhe_aluno(request, pk):
             "proximas_aulas": proximas_aulas,
             "historico_aulas": aulas_realizadas[:LIMITE_HISTORICO_FICHA],
             "total_aulas_realizadas": aulas_realizadas.count(),
+            "contrato_vigente": contrato_vigente,
+            "ultimo_contrato": ultimo_contrato,
         },
     )

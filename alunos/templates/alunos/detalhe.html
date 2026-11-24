@@ -63,6 +63,26 @@
 
 <div class="card mb-3">
     <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="card-title mb-0">Contrato</h5>
+            {% if contrato_vigente %}
+            <a href="{% url 'contratos:detalhe' contrato_vigente.pk %}" class="btn btn-sm btn-outline-primary">Ver contrato</a>
+            {% elif aluno.is_ativo %}
+            <a href="{% url 'contratos:criar' aluno.pk %}" class="btn btn-sm btn-primary">Novo contrato</a>
+            {% endif %}
+        </div>
+        {% if contrato_vigente %}
+        <p class="mb-1">{{ contrato_vigente.get_modalidade_display }} — <strong>R$ {{ contrato_vigente.valor_atual|floatformat:"2g" }}</strong></p>
+        <p class="mb-0 small text-muted">{{ contrato_vigente.carga_horaria_semanal|floatformat:"-1" }} h por semana · desde {{ contrato_vigente.data_inicio|date:"d/m/Y" }}</p>
+        {% else %}
+        <p class="text-muted mb-0">Sem contrato vigente.
+            {% if ultimo_contrato %}<a href="{% url 'contratos:detalhe' ultimo_contrato.pk %}">Último contrato</a> encerrado em {{ ultimo_contrato.data_fim|date:"d/m/Y" }}.{% endif %}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
         <h5 class="card-title">Próximas aulas</h5>
         <ul class="list-group list-group-flush">
             {% for aula in proximas_aulas %}

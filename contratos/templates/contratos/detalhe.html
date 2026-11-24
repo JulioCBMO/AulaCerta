@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Contrato de {{ contrato.aluno.nome }} — AulaCerta{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">Contrato</h2>
+        <a href="{% url 'alunos:detalhe' contrato.aluno.pk %}">{{ contrato.aluno.nome }}</a>
+    </div>
+    {% if contrato.vigente %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'contratos:renovar' contrato.pk %}" class="btn btn-primary">Renovar</a>
+        <a href="{% url 'contratos:encerrar' contrato.pk %}" class="btn btn-outline-danger">Encerrar</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-3">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span>Situação</span>
+            <span class="badge {% if contrato.vigente %}bg-success{% else %}bg-secondary{% endif %}">{{ contrato.get_situacao_display }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Modalidade</span><strong>{{ contrato.get_modalidade_display }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Valor {% if contrato.vigente %}atual{% else %}na última vigência{% endif %}</span><strong>R$ {{ contrato.valor_atual|floatformat:"2g" }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Carga horária semanal</span><strong>{{ contrato.carga_horaria_semanal|floatformat:"-1" }} hora{{ contrato.carga_horaria_semanal|pluralize }} por semana</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Início</span><strong>{{ contrato.data_inicio|date:"d/m/Y" }}</strong></li>
+        {% if not contrato.vigente %}
+        <li class="list-group-item d-flex justify-content-between"><span>Encerrado em</span><strong>{{ contrato.data_fim|date:"d/m/Y" }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Motivo</span><strong>{{ contrato.motivo_encerramento }}</strong></li>
+        {% endif %}
+    </ul>
+</div>
+
+{% if not contrato.vigente %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Aulas agendadas após o encerramento</h5>
+        {% if aulas_afetadas %}
+        <p class="text-muted small">Estas aulas continuam agendadas. Cancele as que não vão mais acontecer.</p>
+        <ul class="list-group list-group-flush">
+            {% for aula in aulas_afetadas %}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>{{ aula.data_hora_inicio|date:"d/m/Y H:i" }}</span>
+                <a href="{% url 'agenda:detalhe' aula.pk %}">Abrir aula</a>
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="small mt-2 mb-0"><strong>{{ aulas_afetadas|length }}</strong> aula{{ aulas_afetadas|length|pluralize }} agendada{{ aulas_afetadas|length|pluralize }} após {{ contrato.data_fim|date:"d/m/Y" }}.</p>
+        {% else %}
+        <p class="text-muted mb-0">Nenhuma aula agendada depois do encerramento.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<h5>Histórico de vigências</h5>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Período</th><th>Valor</th></tr></thead>
+    <tbody>
+        {% for v in vigencias %}
+        <tr>
+            <td>{{ v.data_inicio|date:"d/m/Y" }} a {% if v.data_fim %}{{ v.data_fim|date:"d/m/Y" }}{% else %}<em>em vigor</em>{% endif %}</td>
+            <td>R$ {{ v.valor|floatformat:"2g" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

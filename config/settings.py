@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     # apps do domínio AulaCerta
     "accounts",
     "alunos",
+    "contratos",
     "agenda",
     "financeiro",
     "dashboard",
