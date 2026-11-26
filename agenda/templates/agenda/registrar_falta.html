@@ -4,14 +4,20 @@
 <h2 class="mb-4">Registrar falta</h2>
 <p class="text-muted">Aluno: {{ aula.aluno.nome }} — {{ aula.data_hora_inicio|date:"d/m/Y H:i" }}</p>
 
-<form method="post">
+<form method="post" novalidate>
     {% csrf_token %}
-    <div class="form-check mb-3">
-        {{ form.justificada }}
-        <label class="form-check-label">{{ form.justificada.label }}</label>
-    </div>
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">Tipo da falta *</legend>
+        {% for opcao in form.tipo_falta %}
+        <div class="form-check">
+            {{ opcao.tag }}
+            <label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label>
+        </div>
+        {% endfor %}
+        {% for erro in form.tipo_falta.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    </fieldset>
     <div class="mb-3">
-        <label class="form-label">Observações</label>
+        <label class="form-label" for="{{ form.observacoes.id_for_label }}">Observações</label>
         {{ form.observacoes }}
     </div>
     <button type="submit" class="btn btn-warning">Registrar falta</button>

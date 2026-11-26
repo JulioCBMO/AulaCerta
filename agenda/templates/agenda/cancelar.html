@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Cancelar aula — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">Cancelar aula</h2>
+<p class="text-muted mb-4">
+    Aluno: <strong>{{ aula.aluno.nome }}</strong> · {{ aula.data_hora_inicio|date:"d/m/Y H:i" }}
+</p>
+
+{% if fora_do_prazo %}
+<div class="alert alert-warning" role="alert">
+    <strong>Cancelamento fora do prazo:</strong> a aula será cobrada.
+    <span class="d-block small">O prazo para cancelar sem cobrança é de {{ antecedencia }} hora{{ antecedencia|pluralize }} de antecedência.</span>
+</div>
+{% else %}
+<div class="alert alert-success" role="status">
+    <strong>Dentro do prazo:</strong> a aula não será cobrada.
+    <span class="d-block small">O prazo para cancelar sem cobrança é de {{ antecedencia }} hora{{ antecedencia|pluralize }} de antecedência.</span>
+</div>
+{% endif %}
+{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/_campo.html" with campo=form.motivo_cancelamento %}
+    <div class="mt-4">
+        <button type="submit" class="btn btn-danger">Confirmar cancelamento</button>
+        <a href="{% url 'agenda:detalhe' aula.pk %}" class="btn btn-outline-secondary">Voltar</a>
+    </div>
+</form>
+{% endblock %}

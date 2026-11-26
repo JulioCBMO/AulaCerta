@@ -73,6 +73,12 @@ class Professor(models.Model):
     def __str__(self):
         return f"Professor: {self.user.get_username()}"
 
+    @classmethod
+    def do_usuario(cls, usuario):
+        """As preferências do usuário, criando a linha se uma conta antiga ainda não tiver."""
+        professor, _ = cls.objects.get_or_create(user=usuario)
+        return professor
+
     @property
     def nome_exibicao(self):
         return self.user.get_full_name() or self.user.get_username()

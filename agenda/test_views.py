@@ -146,12 +146,11 @@ class TestRegistroDeFalta:
         aula = criar_aula(professor, criar_aluno(professor))
         assert logado.get(reverse("agenda:registrar_falta", args=[aula.pk])).status_code == 200
 
-    @pytest.mark.parametrize("justificada, esperado", [("on", "JUSTIFICADA"), ("", "NAO_JUSTIFICADA")])
-    def test_registrar_falta(self, logado, professor, justificada, esperado):
+    @pytest.mark.parametrize("tipo", ["JUSTIFICADA", "NAO_JUSTIFICADA"])
+    def test_registrar_falta(self, logado, professor, tipo):
+        esperado = tipo
         aula = criar_aula(professor, criar_aluno(professor))
-        dados = {"observacoes": "Avisou pelo WhatsApp"}
-        if justificada:
-            dados["justificada"] = justificada
+        dados = {"observacoes": "Avisou pelo WhatsApp", "tipo_falta": tipo}
         resposta = logado.post(reverse("agenda:registrar_falta", args=[aula.pk]), dados)
         assert resposta.status_code == 302
         aula.refresh_from_db()

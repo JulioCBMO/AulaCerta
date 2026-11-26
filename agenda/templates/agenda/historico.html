@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Histórico de {{ aluno.nome }} — AulaCerta{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">Histórico de aulas</h2>
+        <a href="{% url 'alunos:detalhe' aluno.pk %}">{{ aluno.nome }}</a>
+    </div>
+    <span class="text-muted small">{{ total }} aula{{ total|pluralize }}</span>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3" aria-label="Filtros do histórico">
+    <div class="col-sm-3">
+        <label class="form-label small mb-1" for="{{ form.situacao.id_for_label }}">Situação</label>
+        {{ form.situacao }}
+    </div>
+    <div class="col-sm-3">
+        <label class="form-label small mb-1" for="{{ form.de.id_for_label }}">De</label>
+        {{ form.de }}
+        {% for erro in form.de.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="col-sm-3">
+        <label class="form-label small mb-1" for="{{ form.ate.id_for_label }}">Até</label>
+        {{ form.ate }}
+        {% for erro in form.ate.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="col-sm-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+        <a href="{% url 'agenda:historico' aluno.pk %}" class="btn btn-outline-secondary">Limpar</a>
+    </div>
+</form>
+
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Data</th><th>Situação</th><th>Resumo</th><th></th></tr></thead>
+    <tbody>
+        {% for aula in pagina %}
+        <tr>
+            <td>{{ aula.data_hora_inicio|date:"d/m/Y H:i" }}</td>
+            <td><span class="aula-chip aula--{{ aula.status|lower }} d-inline-flex">{{ aula.rotulo_status }}</span></td>
+            <td>
+                {% if aula.status == "REALIZADA" %}{{ aula.conteudo_trabalhado|truncatechars:110 }}
+                {% elif aula.status == "CANCELADA" %}{{ aula.motivo_cancelamento|truncatechars:110 }}
+                {% else %}{{ aula.observacoes|truncatechars:110|default:"—" }}{% endif %}
+            </td>
+            <td><a href="{% url 'agenda:detalhe' aula.pk %}" class="btn btn-sm btn-outline-secondary">Abrir</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted">Nenhuma aula encontrada.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if pagina.has_other_pages %}
+<nav aria-label="Páginas do histórico">
+    <ul class="pagination">
+        {% if pagina.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{% if filtros %}{{ filtros }}&{% endif %}page={{ pagina.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+        {% if pagina.has_next %}
+        <li class="page-item"><a class="page-link" href="?{% if filtros %}{{ filtros }}&{% endif %}page={{ pagina.next_page_number }}">Próxima</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

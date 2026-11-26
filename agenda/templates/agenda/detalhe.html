@@ -11,12 +11,19 @@
         {% if aula.local %}
             <p class="mb-1"><strong>Local:</strong> {{ aula.local }}</p>
         {% endif %}
-        <p class="mb-1"><strong>Status:</strong> {{ aula.get_status_display }}</p>
+        <p class="mb-1"><strong>Status:</strong> {{ aula.rotulo_status }}</p>
+        {% if aula.data_original %}
+            <p class="mb-1"><strong>Remarcada</strong> de {{ aula.data_original|date:"d/m/Y H:i" }}{% if aula.motivo_remarcacao %} — {{ aula.motivo_remarcacao }}{% endif %}</p>
+        {% endif %}
+        {% if aula.status == "CANCELADA" %}
+            <p class="mb-1"><strong>Motivo do cancelamento:</strong> {{ aula.motivo_cancelamento }}</p>
+            <p class="mb-1"><strong>Cancelamento cobrado:</strong> {% if aula.cobravel %}Sim (fora do prazo){% else %}Não{% endif %}</p>
+        {% endif %}
         {% if aula.conteudo_trabalhado %}
             <p class="mb-1"><strong>Conteúdo trabalhado:</strong> {{ aula.conteudo_trabalhado }}</p>
         {% endif %}
         {% if aula.observacoes %}
-            <p class="mb-1"><strong>Observações pedagógicas:</strong> {{ aula.observacoes }}</p>
+            <p class="mb-1"><strong>{% if aula.status == "FALTA" %}Observações da falta{% else %}Observações pedagógicas{% endif %}:</strong> {{ aula.observacoes }}</p>
         {% endif %}
         {% if aula.status == "REALIZADA" %}
             <hr>
@@ -28,9 +35,6 @@
         {% if aula.data_registro %}
             <p class="mb-1"><strong>Registrada em:</strong> {{ aula.data_registro|date:"d/m/Y H:i" }}</p>
         {% endif %}
-        {% if aula.tipo_falta %}
-            <p class="mb-1"><strong>Tipo de falta:</strong> {{ aula.tipo_falta }}</p>
-        {% endif %}
     </div>
 </div>
 
@@ -38,6 +42,8 @@
 <a href="{% url 'agenda:editar' aula.pk %}" class="btn btn-outline-primary">Editar informações</a>
 <a href="{% url 'agenda:registrar' aula.pk %}" class="btn btn-success">Registrar como realizada</a>
 <a href="{% url 'agenda:registrar_falta' aula.pk %}" class="btn btn-warning">Registrar falta</a>
+<a href="{% url 'agenda:remarcar' aula.pk %}" class="btn btn-outline-secondary">Remarcar</a>
+<a href="{% url 'agenda:cancelar' aula.pk %}" class="btn btn-outline-danger">Cancelar aula</a>
 {% endif %}
 {% if aula.status == "REALIZADA" %}
 <a href="{% url 'agenda:detalhes' aula.pk %}" class="btn btn-outline-primary">

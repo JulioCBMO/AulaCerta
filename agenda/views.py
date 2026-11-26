@@ -1,17 +1,31 @@
+from datetime import datetime, time, timedelta
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
-from . import visoes
+from accounts.models import Professor
+from alunos.models import Aluno
+
+from . import recorrencia, visoes
 from .forms import (
     AgendamentoForm,
+    CancelarAulaForm,
     DetalhesAulaForm,
     EditarAulaForm,
+    FiltroHistoricoForm,
+    RecorrenciaForm,
     RegistrarAulaForm,
     RegistrarFaltaForm,
+    RemarcarAulaForm,
 )
 from .models import Aula
+
+HISTORICO_POR_PAGINA = 10
 
 
 @login_required
@@ -153,22 +167,119 @@ def informar_detalhes(request, pk):
 
 @login_required
 def registrar_falta(request, pk):
-    """US-30340 — Registrar falta do aluno."""
+    """US-30340 / US-30341 — Registrar falta do aluno, com tipo obrigatório."""
     aula = get_object_or_404(Aula, pk=pk, professor=request.user)
 
     if aula.status != Aula.Status.AGENDADA:
         messages.warning(request, "Somente aulas agendadas podem ter falta registrada.")
         return redirect("agenda:detalhe", pk=aula.pk)
 
-    if request.method == "POST":
-        form = RegistrarFaltaForm(request.POST)
-        if form.is_valid():
-            aula.registrar_falta(
-                justificada=form.cleaned_data["justificada"],
-                observacoes=form.cleaned_data["observacoes"],
-            )
-            messages.success(request, "Falta registrada.")
-            return redirect("agenda:detalhe", pk=aula.pk)
-    else:
-        form = RegistrarFaltaForm()
+    form = RegistrarFaltaForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        aula.registrar_falta(justificada=form.justificada, observacoes=form.cleaned_data["observacoes"])
+        messages.success(request, "Falta registrada.")
+        return redirect("agenda:detalhe", pk=aula.pk)
     return render(request, "agenda/registrar_falta.html", {"form": form, "aula": aula})
+
+
+@login_required
+def remarcar_aula(request, pk):
+    """US-30335 — Alterar data e horário da aula (com o motivo)."""
+    aula = get_object_or_404(Aula, pk=pk, professor=request.user)
+    if not aula.pode_editar:
+        messages.warning(request, "Somente aulas com status Agendada podem ser remarcadas.")
+        return redirect("agenda:detalhe", pk=aula.pk)
+
+    form = RemarcarAulaForm(request.POST or None, aula=aula)
+    if request.method == "POST" and form.is_valid() and form.salvar():
+        messages.success(request, "Aula remarcada.")
+        return redirect("agenda:detalhe", pk=aula.pk)
+    return render(request, "agenda/remarcar.html", {"form": form, "aula": aula})
+
+
+@login_required
+def cancelar_aula(request, pk):
+    """US-30336 — Cancelar aula agendada; avisa antes se o cancelamento será cobrado."""
+    aula = get_object_or_404(Aula, pk=pk, professor=request.user)
+    if aula.status != Aula.Status.AGENDADA:
+        messages.warning(request, "Somente aulas agendadas podem ser canceladas.")
+        return redirect("agenda:detalhe", pk=aula.pk)
+
+    form = CancelarAulaForm(request.POST or None, aula=aula)
+    # O aviso é calculado ANTES de confirmar, com a mesma regra usada ao cancelar.
+    fora_do_prazo = aula.cancelamento_fora_do_prazo()
+    if request.method == "POST" and form.is_valid() and form.salvar():
+        if aula.cobravel:
+            messages.warning(request, "Aula cancelada. Cancelamento fora do prazo: a aula será cobrada.")
+        else:
+            messages.success(request, "Aula cancelada. Dentro do prazo: a aula não será cobrada.")
+        return redirect("agenda:detalhe", pk=aula.pk)
+    return render(request, "agenda/cancelar.html", {
+        "form": form, "aula": aula, "fora_do_prazo": fora_do_prazo,
+        "antecedencia": Professor.do_usuario(request.user).antecedencia_minima_cancelamento_horas,
+    })
+
+
+@login_required
+def agenda_recorrente(request):
+    """US-30334 — Gera aulas semanais para um aluno com contrato vigente."""
+    form = RecorrenciaForm(request.POST or None, professor=request.user)
+    if request.method == "POST" and form.is_valid():
+        dados = form.cleaned_data
+        try:
+            resultado = recorrencia.gerar_agenda_recorrente(
+                professor=request.user, aluno=dados["aluno"], dias_semana=dados["dias_semana"],
+                horario=dados["horario"], duracao_minutos=dados["duracao_minutos"],
+                modalidade=dados["modalidade"], local=dados["local"],
+                data_inicial=dados["data_inicial"], data_final=dados["data_final"],
+            )
+        except ValidationError as erro:
+            for campo, mensagens in erro.message_dict.items():
+                for mensagem in mensagens:
+                    form.add_error(campo if campo in form.fields else None, mensagem)
+        else:
+            if resultado.criadas:
+                messages.success(request, resultado.resumo_criadas)
+            if resultado.conflitos:
+                messages.warning(request, resultado.resumo_conflitos)
+            if resultado.passadas:
+                messages.warning(request, resultado.resumo_passadas)
+            if resultado.criadas:
+                return redirect(visoes.url_agenda("mes", dados["data_inicial"]))
+            messages.info(request, "Nenhuma aula foi criada. Ajuste o período ou os horários e tente de novo.")
+    return render(request, "agenda/recorrente.html", {"form": form})
+
+
+@login_required
+def historico_aluno(request, aluno_pk):
+    """
+    US-30342 / US-30343 — Histórico completo do aluno: aulas com desfecho (realizada,
+    falta ou cancelada), da mais recente para a mais antiga, 10 por página, com filtros
+    de situação e período que a paginação preserva.
+    """
+    aluno = get_object_or_404(Aluno, pk=aluno_pk, professor=request.user)
+    form = FiltroHistoricoForm(request.GET or None)
+    aulas = aluno.aulas.filter(
+        status__in=[Aula.Status.REALIZADA, Aula.Status.FALTA, Aula.Status.CANCELADA]
+    ).order_by("-data_hora_inicio", "-pk")
+
+    if form.is_bound:
+        form.is_valid()
+        dados = form.cleaned_data
+        if dados.get("situacao"):
+            aulas = aulas.filter(status=dados["situacao"])
+        if not form.errors.get("de") and not form.errors.get("ate"):  # período inválido: não filtra por data
+            if dados.get("de"):
+                aulas = aulas.filter(
+                    data_hora_inicio__gte=timezone.make_aware(datetime.combine(dados["de"], time.min)))
+            if dados.get("ate"):
+                aulas = aulas.filter(data_hora_inicio__lt=timezone.make_aware(
+                    datetime.combine(dados["ate"] + timedelta(days=1), time.min)))
+
+    pagina = Paginator(aulas, HISTORICO_POR_PAGINA).get_page(request.GET.get("page"))
+    parametros = request.GET.copy()
+    parametros.pop("page", None)
+    return render(request, "agenda/historico.html", {
+        "aluno": aluno, "form": form, "pagina": pagina, "total": pagina.paginator.count,
+        "filtros": urlencode(parametros, doseq=True),
+    })

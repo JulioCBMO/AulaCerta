@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Agenda recorrente — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-2">Agenda recorrente</h2>
+<p class="text-muted">
+    Cria uma aula por semana, nos dias escolhidos, dentro do período. Cada data passa pelas mesmas regras do
+    agendamento avulso: se houver conflito de horário, aquela aula não é criada e você vê quais foram.
+    Só vale para aluno com <strong>contrato vigente</strong>.
+</p>
+
+{% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+        <div class="col-md-6">{% include "partials/_campo.html" with campo=form.aluno classe="" %}</div>
+        <div class="col-md-3">{% include "partials/_campo.html" with campo=form.horario classe="" %}</div>
+        <div class="col-md-3">{% include "partials/_campo.html" with campo=form.duracao_minutos classe="" %}</div>
+
+        <div class="col-12">
+            <label class="form-label">Dias da semana *</label>
+            <div class="d-flex flex-wrap gap-3">
+                {% for opcao in form.dias_semana %}
+                <div class="form-check">
+                    {{ opcao.tag }}
+                    <label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            {% for erro in form.dias_semana.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-3">{% include "partials/_campo.html" with campo=form.data_inicial classe="" %}</div>
+        <div class="col-md-3">{% include "partials/_campo.html" with campo=form.data_final classe="" %}</div>
+        <div class="col-md-3">{% include "partials/_campo.html" with campo=form.modalidade classe="" %}</div>
+        <div class="col-md-3">{% include "partials/_campo.html" with campo=form.local classe="" %}</div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Gerar aulas</button>
+        <a href="{% url 'agenda:listar' %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

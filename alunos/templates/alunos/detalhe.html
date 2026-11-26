@@ -98,9 +98,12 @@
 
 <div class="card mb-3">
     <div class="card-body">
-        <h5 class="card-title">Histórico de aulas realizadas
-            {% if total_aulas_realizadas %}<small class="text-muted">— últimas {{ historico_aulas|length }} de {{ total_aulas_realizadas }}</small>{% endif %}
-        </h5>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="card-title mb-0">Histórico de aulas realizadas
+                {% if total_aulas_realizadas %}<small class="text-muted">— últimas {{ historico_aulas|length }} de {{ total_aulas_realizadas }}</small>{% endif %}
+            </h5>
+            <a href="{% url 'agenda:historico' aluno.pk %}" class="btn btn-sm btn-outline-primary">Ver histórico completo</a>
+        </div>
         {% for aula in historico_aulas %}
             <div class="border-top pt-3 mt-3">
                 <div class="d-flex justify-content-between flex-wrap gap-2">
