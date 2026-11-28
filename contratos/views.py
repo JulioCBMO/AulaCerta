@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from alunos.models import Aluno
 
+from config.http import dados_do_post
 from . import servicos
 from .forms import EncerrarContratoForm, NovoContratoForm, RenovarContratoForm
 from .models import Contrato
@@ -18,7 +19,7 @@ def _contrato_do_professor(request, pk):
 def criar(request, aluno_pk):
     """US-30327 — Novo contrato."""
     aluno = get_object_or_404(Aluno, pk=aluno_pk, professor=request.user)
-    form = NovoContratoForm(request.POST or None, aluno=aluno)
+    form = NovoContratoForm(dados_do_post(request), aluno=aluno)
     if request.method == "POST" and form.is_valid():
         contrato = form.salvar()
         if contrato is not None:
@@ -48,7 +49,7 @@ def renovar(request, pk):
     if not contrato.vigente:
         messages.warning(request, "Só é possível renovar um contrato vigente.")
         return redirect("contratos:detalhe", pk=contrato.pk)
-    form = RenovarContratoForm(request.POST or None, contrato=contrato)
+    form = RenovarContratoForm(dados_do_post(request), contrato=contrato)
     if request.method == "POST" and form.is_valid():
         if form.salvar() is not None:
             messages.success(request, "Contrato renovado.")
@@ -66,7 +67,7 @@ def encerrar(request, pk):
     if not contrato.vigente:
         messages.warning(request, "Este contrato já está encerrado.")
         return redirect("contratos:detalhe", pk=contrato.pk)
-    form = EncerrarContratoForm(request.POST or None, contrato=contrato)
+    form = EncerrarContratoForm(dados_do_post(request), contrato=contrato)
     if request.method == "POST" and form.is_valid():
         if form.salvar() is not None:
             messages.success(request, "Contrato encerrado.")

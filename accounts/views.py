@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 
+from config.http import dados_do_post
 from .forms import (
     CadastroForm,
     LoginForm,
@@ -32,7 +33,7 @@ def criar_conta(request):
     if request.user.is_authenticated:
         return redirect("dashboard:index")
 
-    form = CadastroForm(request.POST or None)
+    form = CadastroForm(dados_do_post(request))
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
@@ -49,7 +50,7 @@ def criar_conta(request):
 # ---------------------------------------------------------------- US-30314
 @login_required
 def perfil(request):
-    form = PerfilForm(request.POST or None, usuario=request.user)
+    form = PerfilForm(dados_do_post(request), usuario=request.user)
     if request.method == "POST" and form.is_valid():
         form.salvar()
         messages.success(request, "Perfil atualizado.")
@@ -67,7 +68,7 @@ def preferencias(request):
 @login_required
 def editar_preferencias(request):
     """Edição das preferências, com validações (US-30320)."""
-    form = PreferenciasForm(request.POST or None, instance=request.user.professor)
+    form = PreferenciasForm(dados_do_post(request), instance=request.user.professor)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Preferências atualizadas.")

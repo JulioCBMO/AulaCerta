@@ -11,6 +11,7 @@ from django.utils import timezone
 from accounts.models import Professor
 from alunos.models import Aluno
 
+from config.http import dados_do_post
 from . import recorrencia, visoes
 from .forms import (
     AgendamentoForm,
@@ -174,7 +175,7 @@ def registrar_falta(request, pk):
         messages.warning(request, "Somente aulas agendadas podem ter falta registrada.")
         return redirect("agenda:detalhe", pk=aula.pk)
 
-    form = RegistrarFaltaForm(request.POST or None)
+    form = RegistrarFaltaForm(dados_do_post(request))
     if request.method == "POST" and form.is_valid():
         aula.registrar_falta(justificada=form.justificada, observacoes=form.cleaned_data["observacoes"])
         messages.success(request, "Falta registrada.")
@@ -190,7 +191,7 @@ def remarcar_aula(request, pk):
         messages.warning(request, "Somente aulas com status Agendada podem ser remarcadas.")
         return redirect("agenda:detalhe", pk=aula.pk)
 
-    form = RemarcarAulaForm(request.POST or None, aula=aula)
+    form = RemarcarAulaForm(dados_do_post(request), aula=aula)
     if request.method == "POST" and form.is_valid() and form.salvar():
         messages.success(request, "Aula remarcada.")
         return redirect("agenda:detalhe", pk=aula.pk)
@@ -205,7 +206,7 @@ def cancelar_aula(request, pk):
         messages.warning(request, "Somente aulas agendadas podem ser canceladas.")
         return redirect("agenda:detalhe", pk=aula.pk)
 
-    form = CancelarAulaForm(request.POST or None, aula=aula)
+    form = CancelarAulaForm(dados_do_post(request), aula=aula)
     # O aviso é calculado ANTES de confirmar, com a mesma regra usada ao cancelar.
     fora_do_prazo = aula.cancelamento_fora_do_prazo()
     if request.method == "POST" and form.is_valid() and form.salvar():
@@ -223,7 +224,7 @@ def cancelar_aula(request, pk):
 @login_required
 def agenda_recorrente(request):
     """US-30334 — Gera aulas semanais para um aluno com contrato vigente."""
-    form = RecorrenciaForm(request.POST or None, professor=request.user)
+    form = RecorrenciaForm(dados_do_post(request), professor=request.user)
     if request.method == "POST" and form.is_valid():
         dados = form.cleaned_data
         try:
