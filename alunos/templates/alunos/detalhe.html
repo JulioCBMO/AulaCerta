@@ -81,6 +81,22 @@
     </div>
 </div>
 
+<div class="card mb-3" id="card-situacao-financeira">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h5 class="card-title mb-0">Situação financeira</h5>
+            <div class="d-flex gap-2">
+                <a href="{% url 'financeiro:nova_do_aluno' aluno.pk %}" class="btn btn-sm btn-primary">Nova mensalidade</a>
+                <a href="{% url 'financeiro:historico' aluno.pk %}" class="btn btn-sm btn-outline-primary">Histórico financeiro</a>
+            </div>
+        </div>
+        <p class="mb-1">
+            <span class="badge {% if situacao_financeira.situacao == 'Inadimplente' %}bg-danger{% elif situacao_financeira.situacao == 'Pendente' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ situacao_financeira.situacao }}</span>
+        </p>
+        <p class="mb-0"><strong>Total em aberto:</strong> R$ {{ situacao_financeira.total_em_aberto|floatformat:"2g" }}</p>
+    </div>
+</div>
+
 <div class="card mb-3">
     <div class="card-body">
         <h5 class="card-title">Próximas aulas</h5>

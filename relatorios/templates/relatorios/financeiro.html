@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Relatório financeiro — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Relatórios</h2>
+{% include "relatorios/_abas.html" %}
+
+<form method="get" class="row g-2 align-items-end mb-3" aria-label="Período do relatório financeiro">
+    <div class="col-sm-3">
+        <label class="form-label small mb-1" for="{{ form.de.id_for_label }}">De (mês)</label>
+        <input type="month" name="de" id="{{ form.de.id_for_label }}" class="form-control" value="{{ de|date:'Y-m' }}">
+        {% for erro in form.de.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="col-sm-3">
+        <label class="form-label small mb-1" for="{{ form.ate.id_for_label }}">Até (mês)</label>
+        <input type="month" name="ate" id="{{ form.ate.id_for_label }}" class="form-control" value="{{ ate|date:'Y-m' }}">
+        {% for erro in form.ate.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="col-sm-4 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">Gerar</button>
+        <a href="{{ csv_url }}" class="btn btn-outline-success" id="exportar-csv">Exportar CSV</a>
+    </div>
+</form>
+
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Mês</th><th class="text-end">Faturado</th><th class="text-end">Recebido</th><th class="text-end">Em aberto</th><th class="text-end">Em atraso</th><th></th></tr></thead>
+    <tbody>
+        {% for l in linhas %}
+        <tr>
+            <td>{{ l.competencia|date:"m/Y" }}</td>
+            <td class="text-end">R$ {{ l.faturado|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.recebido|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_aberto|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_atraso|floatformat:"2g" }}</td>
+            <td><a href="{% url 'relatorios:financeiro_detalhe' l.competencia.year l.competencia.month %}" class="btn btn-sm btn-outline-secondary">Por aluno</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr><th>Total</th>
+            <th class="text-end">R$ {{ totais.faturado|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.recebido|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.em_aberto|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.em_atraso|floatformat:"2g" }}</th><th></th></tr>
+    </tfoot>
+</table>
+
+<section class="card mb-3" aria-labelledby="grafico-titulo">
+    <div class="card-body">
+        <h5 class="card-title" id="grafico-titulo">Faturado, recebido e em aberto por mês</h5>
+        {% for l in linhas %}
+        <div class="mb-3" data-mes="{{ l.competencia|date:'Y-m' }}">
+            <div class="small fw-semibold">{{ l.competencia|date:"m/Y" }}</div>
+            {% for rotulo, valor, cor in l.barras %}
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="small text-muted" style="width:5.5rem">{{ rotulo }}</span>
+                <div class="flex-grow-1 bg-light rounded">
+                    <div class="rounded {{ cor }}" style="height:.9rem;width:{% widthratio valor totais.maximo 100 %}%"
+                         role="img" aria-label="{{ rotulo }} de {{ l.competencia|date:'m/Y' }}: R$ {{ valor|floatformat:'2g' }}"></div>
+                </div>
+                <span class="small" style="width:7rem;text-align:right">R$ {{ valor|floatformat:"2g" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

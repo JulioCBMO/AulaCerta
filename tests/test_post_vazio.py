@@ -11,12 +11,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from agenda.apoio_s3 import aluno, com_contrato, criar_aluno, local, nova_aula  # noqa: F401
+from financeiro.apoio_s3 import mensalidade
 
 
 @pytest.fixture
 def alvos(professor, aluno):
     contrato = com_contrato(aluno)
     aula = nova_aula(professor, aluno, timezone.now() + timedelta(days=3))
+    pendente = mensalidade(aluno)
     return {
         "preferencias": reverse("accounts:preferencias_editar"),
         "contrato_novo": reverse("contratos:criar", args=[aluno.pk]),
@@ -26,11 +28,14 @@ def alvos(professor, aluno):
         "aula_remarcar": reverse("agenda:remarcar", args=[aula.pk]),
         "aula_cancelar": reverse("agenda:cancelar", args=[aula.pk]),
         "recorrente": reverse("agenda:recorrente"),
+        "mensalidade_nova": reverse("financeiro:nova_do_aluno", args=[aluno.pk]),
+        "mensalidade_editar": reverse("financeiro:editar", args=[pendente.pk]),
     }
 
 
 @pytest.mark.parametrize("nome", ["preferencias", "contrato_novo", "contrato_renovar", "contrato_encerrar",
-                                  "aula_falta", "aula_remarcar", "aula_cancelar", "recorrente"])
+                                  "aula_falta", "aula_remarcar", "aula_cancelar", "recorrente",
+                                  "mensalidade_nova", "mensalidade_editar"])
 def test_post_sem_dados_volta_com_erros(logado, alvos, nome):
     resposta = logado.post(alvos[nome], {})
 

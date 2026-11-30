@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Nova mensalidade — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">Nova mensalidade</h2>
+<p class="text-muted mb-4">Escolha o aluno. O valor do contrato e o vencimento padrão já vêm sugeridos.</p>
+<div class="list-group bg-white shadow-sm mb-3">
+    {% for aluno in alunos %}
+    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+       href="{% url 'financeiro:nova_do_aluno' aluno.pk %}">
+        <span>{{ aluno.nome }}</span>
+        {% if not aluno.is_ativo %}<span class="badge bg-secondary">Inativo</span>{% endif %}
+    </a>
+    {% empty %}
+    <div class="list-group-item text-muted">Nenhum aluno cadastrado ainda.</div>
+    {% endfor %}
+</div>
+<a href="{% url 'financeiro:mensalidades' %}" class="btn btn-outline-secondary">Voltar</a>
+{% endblock %}

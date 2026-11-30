@@ -1,0 +1,5 @@
+<ul class="nav nav-tabs mb-3" aria-label="Relatórios">
+    <li class="nav-item"><a class="nav-link{% if aba == 'alunos' %} active{% endif %}" href="{% url 'relatorios:alunos' %}">Alunos</a></li>
+    <li class="nav-item"><a class="nav-link{% if aba == 'aulas' %} active{% endif %}" href="{% url 'relatorios:aulas' %}">Aulas realizadas</a></li>
+    <li class="nav-item"><a class="nav-link{% if aba == 'financeiro' %} active{% endif %}" href="{% url 'relatorios:financeiro' %}">Financeiro</a></li>
+</ul>

@@ -5,6 +5,8 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from financeiro.servicos import marcar_vencidas, situacao_financeira
+
 from .forms import AlunoFiltroForm, AlunoForm
 from .models import Aluno
 
@@ -138,6 +140,8 @@ def detalhe_aluno(request, pk):
     aulas_realizadas = aluno.aulas.filter(status="REALIZADA").order_by("-data_hora_inicio")
     contrato_vigente = aluno.contratos.filter(situacao="VIGENTE").first()  # US-30329
     ultimo_contrato = None if contrato_vigente else aluno.contratos.first()
+    marcar_vencidas(request.user)  # US-30346: a situação financeira já considera o que venceu
+    situacao_fin = situacao_financeira(aluno)  # US-30349
     return render(
         request,
         "alunos/detalhe.html",
@@ -148,5 +152,6 @@ def detalhe_aluno(request, pk):
             "total_aulas_realizadas": aulas_realizadas.count(),
             "contrato_vigente": contrato_vigente,
             "ultimo_contrato": ultimo_contrato,
+            "situacao_financeira": situacao_fin,
         },
     )

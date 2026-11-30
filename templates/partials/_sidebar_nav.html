@@ -16,8 +16,20 @@
            href="{% url 'agenda:listar' %}">Agenda</a>
     </li>
     <li>
-        <a class="app-sidebar__link{% if request.resolver_match.app_name == 'financeiro' %} is-active{% endif %}"
+        <a class="app-sidebar__link{% if request.resolver_match.app_name == 'financeiro' and request.resolver_match.url_name != 'pagamentos' and request.resolver_match.url_name != 'pendencias' %} is-active{% endif %}"
            href="{% url 'financeiro:inadimplentes' %}">Financeiro</a>
+    </li>
+    <li>
+        <a class="app-sidebar__link{% if request.resolver_match.url_name == 'pagamentos' %} is-active{% endif %}"
+           href="{% url 'financeiro:pagamentos' %}">Pagamentos</a>
+    </li>
+    <li>
+        <a class="app-sidebar__link{% if request.resolver_match.url_name == 'pendencias' %} is-active{% endif %}"
+           href="{% url 'financeiro:pendencias' %}">Pendências</a>
+    </li>
+    <li>
+        <a class="app-sidebar__link{% if request.resolver_match.app_name == 'relatorios' %} is-active{% endif %}"
+           href="{% url 'relatorios:alunos' %}">Relatórios</a>
     </li>
 </ul>
 

@@ -10,6 +10,8 @@ from django.utils import timezone
 from accounts.models import Professor
 from agenda.models import Aula
 from alunos.models import Aluno
+from contratos import servicos as contratos_servicos
+from contratos.models import Contrato
 from financeiro.models import Mensalidade, Pagamento
 
 
@@ -101,6 +103,8 @@ class Command(BaseCommand):
 
         hoje = timezone.localdate()
         inicio_mes = hoje.replace(day=1)
+        self._garantir_contrato(ana, Decimal("200.00"), inicio_mes, contagem)
+        self._garantir_contrato(carla, Decimal("250.00"), inicio_mes, contagem)
         competencia_anterior = (inicio_mes - timedelta(days=1)).replace(day=1)
         dia_aula_realizada = max(inicio_mes, hoje - timedelta(days=1))
 
@@ -207,6 +211,16 @@ class Command(BaseCommand):
                     "Defina AULACERTA_SEED_PASSWORD e execute o comando novamente."
                 )
             )
+
+    def _garantir_contrato(self, aluno, valor, inicio, contagem):
+        """Sprint 3: o aluno ativo da demonstração tem contrato vigente (a recorrência exige um)."""
+        if aluno.contratos.filter(situacao=Contrato.Situacao.VIGENTE).exists():
+            return
+        contratos_servicos.criar_contrato(
+            aluno=aluno, modalidade=Contrato.Modalidade.MENSALIDADE, valor=valor,
+            carga_horaria_semanal=Decimal("2"), data_inicio=inicio,
+        )
+        self._contabilizar(True, contagem)
 
     @staticmethod
     def _contabilizar(criado, contagem):

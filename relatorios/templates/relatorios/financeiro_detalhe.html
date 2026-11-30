@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Financeiro {{ competencia|date:"m/Y" }} por aluno — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Relatórios</h2>
+{% include "relatorios/_abas.html" %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="mb-0">{{ competencia|date:"m/Y" }} por aluno</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'relatorios:financeiro' %}" class="btn btn-outline-secondary">Voltar</a>
+        <a href="{{ csv_url }}" class="btn btn-outline-success" id="exportar-csv">Exportar CSV</a>
+    </div>
+</div>
+
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Aluno</th><th class="text-end">Faturado</th><th class="text-end">Recebido</th><th class="text-end">Em aberto</th><th class="text-end">Em atraso</th></tr></thead>
+    <tbody>
+        {% for l in linhas %}
+        <tr>
+            <td><a href="{% url 'financeiro:historico' l.aluno.pk %}">{{ l.aluno.nome }}</a></td>
+            <td class="text-end">R$ {{ l.faturado|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.recebido|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_aberto|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_atraso|floatformat:"2g" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">Nenhuma mensalidade nesta competência.</td></tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr><th>Total</th>
+            <th class="text-end">R$ {{ totais.faturado|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.recebido|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.em_aberto|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.em_atraso|floatformat:"2g" }}</th></tr>
+    </tfoot>
+</table>
+{% endblock %}

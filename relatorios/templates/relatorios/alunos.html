@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Relatório de alunos — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Relatórios</h2>
+{% include "relatorios/_abas.html" %}
+
+<form method="get" class="row g-2 align-items-end mb-3" aria-label="Filtro do relatório de alunos">
+    <div class="col-sm-3">
+        <label class="form-label small mb-1" for="{{ form.situacao.id_for_label }}">Situação</label>
+        {{ form.situacao }}
+        {% for erro in form.situacao.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="col-sm-5 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">Gerar</button>
+        <a href="{% url 'relatorios:alunos' %}" class="btn btn-outline-secondary">Limpar</a>
+        <a href="{{ csv_url }}" class="btn btn-outline-success" id="exportar-csv">Exportar CSV</a>
+    </div>
+</form>
+
+<p class="text-muted small">{{ linhas|length }} aluno{{ linhas|length|pluralize }}</p>
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Aluno</th><th>Disciplina</th><th>Série/nível</th><th>Situação</th><th>Contrato vigente</th></tr></thead>
+    <tbody>
+        {% for l in linhas %}
+        <tr>
+            <td><a href="{% url 'alunos:detalhe' l.aluno.pk %}">{{ l.nome }}</a></td>
+            <td>{{ l.disciplina|default:"—" }}</td>
+            <td>{{ l.serie|default:"—" }}</td>
+            <td>{{ l.situacao }}</td>
+            <td>{% if l.contrato %}{{ l.modalidade }} — R$ {{ l.valor|floatformat:"2g" }}{% else %}<span class="text-muted">Sem contrato vigente</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">Nenhum aluno encontrado.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

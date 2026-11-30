@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Mensalidades — AulaCerta{% endblock %}
 {% block content %}
-<h2 class="mb-4">Mensalidades / cobranças</h2>
-<p class="text-muted">O lançamento de novas mensalidades e a geração automática a partir do contrato estão previstos para a Sprint 03. Nesta sprint, o professor pode registrar pagamentos sobre mensalidades já lançadas.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Mensalidades / cobranças</h2>
+    <a href="{% url 'financeiro:nova' %}" class="btn btn-primary">Nova mensalidade</a>
+</div>
 
 <table class="table table-striped bg-white shadow-sm">
     <thead>
@@ -26,17 +28,18 @@
             <td>{{ m.data_vencimento|date:"d/m/Y" }}</td>
             <td>
                 <span class="badge {% if m.status == 'PAGO' %}bg-success{% elif m.status == 'VENCIDO' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
-                    {{ m.get_status_display }}
+                    {% if m.status == 'VENCIDO' %}Vencida{% else %}{{ m.get_status_display }}{% endif %}
                 </span>
             </td>
             <td>
                 {% if m.status != 'PAGO' %}
                 <a href="{% url 'financeiro:pagar' m.pk %}" class="btn btn-sm btn-success">Registrar pagamento</a>
+                <a href="{% url 'financeiro:editar' m.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
                 {% endif %}
             </td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="text-center text-muted">Nenhuma mensalidade lançada ainda (use o Django Admin).</td></tr>
+        <tr><td colspan="7" class="text-center text-muted">Nenhuma mensalidade lançada ainda.</td></tr>
         {% endfor %}
     </tbody>
 </table>

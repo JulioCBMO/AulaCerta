@@ -41,3 +41,13 @@ services:
         sync: false
       - key: DJANGO_SUPERUSER_EMAIL
         sync: false
+      # E-mail de recuperação de senha (US-30317). Sem EMAIL_HOST o e-mail
+      # não é enviado (o texto vai para o log). Preencha no painel do Render.
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false

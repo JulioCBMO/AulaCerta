@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "agenda",
     "financeiro",
     "dashboard",
+    "relatorios",
 ]
 
 MIDDLEWARE = [
