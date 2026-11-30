@@ -1,7 +1,7 @@
-# AulaCerta — Sprints 01 e 02
+# AulaCerta — Sprints 01, 02 e 03
 
 Plataforma de gestão para professores particulares. Este código-fonte
-implementa as user stories planejadas para as **Sprints 01 e 02** do projeto
+implementa as user stories planejadas para as **Sprints 01, 02 e 03** do projeto
 (ver `Backlog_geral` e `Proposta de Projeto`):
 
 | US (OpenProject) | Funcionalidade                              | Onde está |
@@ -21,15 +21,21 @@ implementa as user stories planejadas para as **Sprints 01 e 02** do projeto
 | 30337 | Consultar agenda de aulas *(Sprint 02)* | `agenda/visoes.py` |
 | 30339 | Informar detalhes da aula realizada *(Sprint 02)* | `agenda/` (`/agenda/<pk>/detalhes/`) |
 | 30358 | Realizar testes da aplicação *(Sprint 02)* | `docs/testes/`, `tests/`, `.github/workflows/ci.yml` |
+| 30313–30320 | Conta: cadastro, perfil, login por e-mail, logout, recuperação e alteração de senha, preferências *(Sprint 03)* | `accounts/` |
+| 30327, 30329–30331 | Contrato do aluno: criar, visualizar, renovar, encerrar *(Sprint 03)* | `contratos/` |
+| 30334–30336, 30340–30343 | Agenda recorrente, remarcar, cancelar, falta, histórico e filtros *(Sprint 03)* | `agenda/` |
+| 30345–30349, 30351 | Pagamentos, mensalidade (cadastrar/atualizar), histórico e situação financeira, pendências *(Sprint 03)* | `financeiro/` |
+| 30352–30354 | Relatórios de alunos, aulas realizadas e financeiro, com CSV *(Sprint 03)* | `relatorios/` |
+| 30359 | Documentação do projeto *(Sprint 03)* | `README.md`, `docs/` |
 
 ## Stack
 
 Django 5 + PostgreSQL 16 + Bootstrap 5, conforme a Proposta de Projeto
 (seção 5.7). Autenticação usa o sistema padrão do Django
 (`django.contrib.auth`) como base mínima para o isolamento de dados
-entre professores — o Épico completo "Gestão de Autenticação e Conta"
-(cadastro de professor, recuperação de senha, preferências) está
-planejado para a Sprint 03, conforme o cronograma da proposta.
+entre professores. Na Sprint 03 o app `accounts` ganhou o épico completo
+de conta (cadastro, login por e-mail ou usuário, recuperação de senha por
+e-mail, preferências do professor).
 
 ## Como rodar com Docker (recomendado)
 
@@ -51,7 +57,7 @@ Faça login em `http://localhost:8000/login/` com o usuário criado.
 
 ## Como rodar localmente (sem Docker)
 
-Requer Python 3.12 e um PostgreSQL local, ou use SQLite apenas para
+Requer **Python 3.12** (3.13 e 3.14 não são suportados) e um PostgreSQL local, ou use SQLite apenas para
 desenvolvimento/teste definindo `USE_SQLITE=True`.
 
 ```bash
@@ -61,7 +67,7 @@ pip install -r requirements.txt
 
 export USE_SQLITE=True   # ou configure DB_* no .env para usar Postgres
 export SECRET_KEY=dev-key
-export DEBUG=True        # por padrão DEBUG é False (seguro para produção)
+export DEBUG=True        # por padrão DEBUG é False; sem ele o runserver redireciona para HTTPS
 
 python manage.py migrate
 python manage.py createsuperuser
@@ -268,32 +274,51 @@ pode ser executada com:
 pytest dashboard/test_consistencia.py -q
 ```
 
-## Observações de escopo (o que fica para as próximas sprints)
+## Sprint 03 — o que muda para quem roda o projeto
 
-Alguns fluxos foram deliberadamente simplificados na Sprint 01 porque
-suas User Stories completas só entram no backlog em Sprint 02/03:
+- **E-mail de recuperação de senha:** defina `EMAIL_HOST` (e `EMAIL_PORT`,
+  `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`,
+  `DEFAULT_FROM_EMAIL`) para enviar de verdade. **Sem `EMAIL_HOST` nada é
+  enviado:** o texto do e-mail aparece no log do servidor. No Render, preencha
+  essas variáveis no painel (o `render.yaml` só as declara).
+- **Mensalidades vencidas:** a lista de mensalidades, a ficha do aluno, o
+  histórico financeiro e as pendências marcam sozinhas como *Vencida* a
+  mensalidade pendente cujo vencimento já passou. Para marcar todas de uma vez
+  (por exemplo, num agendamento diário): `python manage.py marcar_vencidas`.
+- **Mensalidade única por aluno e competência** é garantida pelo serviço
+  (`financeiro/servicos.py`), não por constraint no banco — ver
+  `docs/arquitetura/decisoes.md` (ADR-16).
+- **Relatórios** (`/relatorios/`): alunos, aulas realizadas e financeiro, com
+  exportação CSV (separador `;`, UTF-8 com BOM, vírgula decimal).
+- **Seed:** `seed_sprint1` agora também cria um contrato vigente para os alunos
+  ativos da demonstração.
 
-- **Mensalidades** ainda não têm uma tela de cadastro para o professor
-  (US-30346, Sprint 03). Por ora, lance mensalidades pelo Django Admin
-  (`/admin/financeiro/mensalidade/add/`) para poder testar o fluxo de
-  "Registrar pagamento".
-- **Contratos** (Épico "Gestão de Contratos") ainda não existem; o
-  valor-hora do aluno é um campo simples em `Aluno.valor_hora`.
-- **Login/cadastro completo do professor** (recuperação de senha,
-  preferências) está planejado para a Sprint 03; usamos o
-  `django.contrib.auth` padrão como base mínima necessária para
-  isolar os dados entre professores desde já.
-- A **visualização de agenda por dia/semana/mês** (US-30337) está
-  simplificada para uma lista única nesta sprint.
+## Documentação
+
+- [Decisões de arquitetura](docs/arquitetura/decisoes.md)
+- [Modelo de dados](docs/arquitetura/modelo-de-dados.md)
+- [Manual do usuário](docs/manual/manual-do-usuario.md)
+- [Matriz de rastreabilidade da Sprint 03](docs/testes/matriz-rastreabilidade-sprint03.md)
+
+## Convenções do código
+
+- Um arquivo de teste por US; classes por critério (`TestCaXxx01`).
+- Regra de negócio em **modelo ou serviço**, nunca só no formulário.
+- Mensagens **literais da especificação**.
+- Em views, nunca `request.POST or None`: use `config.http.dados_do_post(request)`.
+- Migrations sempre commitadas (`makemigrations --check` roda no CI).
 
 ## Estrutura de pastas
 
 ```
 config/         configurações do projeto (settings, urls)
-accounts/       perfil do professor (preferências)
+accounts/       conta do professor: cadastro, login, senha, perfil, preferências
 alunos/         cadastro e consulta de alunos
-agenda/         agendamento e registro de aulas
-financeiro/     mensalidades, pagamentos e inadimplência
+contratos/      contrato do aluno e histórico de vigências
+agenda/         agendamento, recorrência, remarcação, cancelamento, faltas e histórico
+financeiro/     mensalidades, pagamentos, situação financeira, pendências e inadimplência
+relatorios/     relatórios de alunos, aulas e financeiro (tela e CSV)
 dashboard/      painel de indicadores
+docs/           arquitetura, manual do usuário e documentos de teste
 templates/      layout base e tela de login
 ```
